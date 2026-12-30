@@ -1,0 +1,11 @@
+# Never commit data or readings
+runs/
+demo/
+data/
+study/
+*.dcm
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

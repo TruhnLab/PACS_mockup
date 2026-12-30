@@ -1,0 +1,166 @@
+:root {
+  --bar: #669900;
+  --ink: #355000;
+  --soft: #669900;
+  --pick: #355000;
+  --panel: #f6f9f0;
+  --head: #e6eed6;
+  --line: #dbe5c9;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* All sizes are in rem, and 1rem grows with the window: 11px up to about
+   1470px width, 14px at 1920x1080, 19px at 2560x1440. Text, panels and icons scale together. */
+html { height: 100%; font-size: clamp(11px, min(0.75vw, 1.35vh), 22px); }
+body {
+  height: 100%; margin: 0;
+  display: flex;
+  flex-direction: column;
+  font: 1rem Verdana, Geneva, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  user-select: none;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* top bar */
+#tabs { display: flex; align-items: flex-end; height: 2.55rem; padding: 0 0.2rem; background: var(--bar); flex: none; }
+.tab {
+  height: 2.1rem; min-width: 13.6rem; padding: 0 1.3rem; margin-right: 0.3rem;
+  border: 0; border-radius: 0.65rem 0.65rem 0 0; text-align: left;
+  background: #4f7700; color: #fff; font: 1rem Arial, sans-serif;
+}
+.tab.active { background: #fff; color: var(--ink); }
+
+#infobar { display: flex; gap: 5.5rem; align-items: center; height: 2.2rem; padding: 0 0.75rem; flex: none; color: #333; }
+#infobar .lbl { color: var(--soft); }
+#infobar.idle > span:not(#error) { visibility: hidden; }
+#error { margin-left: auto; color: #b3261e; }
+
+/* panels */
+main { flex: 1; min-height: 0; }
+.panel-head { padding: 0.45rem 0.75rem; background: var(--head); font-weight: bold; border-bottom: 1px solid var(--line); }
+.panel-sub { padding: 0.75rem 0.75rem 0.35rem; font-size: 1.1rem; }
+
+#case-view { display: grid; grid-template-columns: 20.5rem minmax(0, 1fr) 26.4rem; gap: 0.45rem; }
+#left, #right { background: var(--panel); border: 1px solid var(--line); overflow-y: auto; }
+
+.card {
+  display: block; width: calc(100% - 0.54rem); margin: 0.27rem; padding: 0.45rem 0.55rem 0.55rem;
+  background: #fff; border: 1px solid var(--line); text-align: left; line-height: 1.55;
+}
+.card .top { display: block; color: var(--soft); font-size: 1.1rem; }
+.card .mid { display: block; font-size: 1.1rem; }
+.card .low { display: block; margin-top: 0.55rem; font-size: 0.91rem; }
+.card.selected { background: #edf3e0; outline: 2px solid var(--pick); outline-offset: -2px; color: var(--pick); }
+.card.selected .top { color: var(--pick); }
+.card.done .low { color: var(--pick); }
+
+/* case list */
+#list-view { background: var(--panel); overflow-y: auto; }
+#reader { float: right; font-weight: normal; }
+#case-list { max-width: 42rem; }
+
+/* viewport: fills the whole centre; the server renders the image at exactly this size */
+#center { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#viewport {
+  position: relative; flex: 1; min-height: 0;
+  background: #000; border: 1px solid var(--pick); overflow: hidden; cursor: default;
+}
+#viewport[data-mode=scroll] { cursor: ns-resize; }
+#viewport[data-mode=zoom] { cursor: zoom-in; }
+#viewport[data-mode=pan] { cursor: grab; }
+#viewport[data-mode=mark] { cursor: crosshair; }
+/* Remove buttons next to the arrows, shown while the arrow tool is active */
+#viewport:not([data-mode=mark]) #arrow-buttons { display: none; }
+.arrow-remove {
+  position: absolute; width: 1.9rem; height: 1.9rem; margin: -0.95rem 0 0 -0.95rem; padding: 0;
+  border: 2px solid #ffdd00; border-radius: 50%; background: #000; color: #ffdd00;
+  font: bold 1.3rem/1 Arial, sans-serif; cursor: pointer;
+}
+.arrow-remove:hover { background: #ffdd00; color: #000; }
+#arrow-preview { position: absolute; inset: 0; pointer-events: none; }
+#arrow-preview svg { display: block; width: 100%; height: 100%; }
+#arrow-line { stroke: #ffdd00; stroke-width: 0.2rem; stroke-dasharray: 0.6rem 0.4rem; }
+#vp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; color: transparent; }
+.overlay {
+  position: absolute; top: 0.6rem; pointer-events: none;
+  color: #d2ec9a; font-size: 1.2rem; line-height: 1.4; white-space: pre-line;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+#overlay-left { left: 0.8rem; }
+#overlay-right { right: 0.8rem; text-align: right; }
+
+#toolbar {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: 3.7rem; flex: none; background: #e2ebd1; border: 1px solid var(--line); color: var(--bar);
+}
+#toolbar { gap: 2.2rem; }
+#toolbar .group { display: flex; align-items: center; gap: 0.6rem; }
+#toolbar .group:first-child { position: absolute; left: 0.75rem; }
+#toolbar #position { position: absolute; right: 1rem; font-size: 1.2rem; }
+#toolbar button {
+  width: 3rem; height: 3rem; padding: 0.5rem;
+  border: 1px solid transparent; border-radius: 0.35rem; background: none;
+}
+#toolbar button:hover { border-color: #bccb9f; background: #eff4e3; }
+#toolbar button:disabled { opacity: 0.3; cursor: default; }
+#toolbar button.active, #toolbar button.active:hover { background: var(--pick); border-color: var(--pick); color: #fff; }
+#toolbar svg { width: 100%; height: 100%; fill: currentColor; display: block; }
+/* brightness windows of the open series, where it has several */
+#toolbar #windows[hidden] { display: none; }
+#toolbar #windows button { width: auto; height: 2.4rem; padding: 0 0.8rem; border-color: #bccb9f; background: #fff;
+  color: var(--ink); font-size: 1rem; white-space: nowrap; }
+#toolbar #windows button.active { background: var(--pick); border-color: var(--pick); color: #fff; }
+
+/* right panel: patient information fills the space, the diagnosis sits at the bottom */
+#right { display: flex; flex-direction: column; overflow: hidden; }
+#right .panel-head { flex: none; border-top: 1px solid var(--line); }
+#info {
+  flex: 1; min-height: 0; overflow-y: auto; margin: 0.55rem; padding: 0.75rem 0.75rem 0;
+  background: #fff; border: 1px solid var(--line); line-height: 1.5;
+  white-space: pre-wrap; user-select: text;
+}
+#info p { margin: 0 0 1.1rem; }
+#diagnosis, #submitted { flex: none; padding: 0.35rem 0.9rem 0.9rem; }
+.field-title { display: block; margin: 1.1rem 0 0.45rem; color: var(--soft); }
+#diagnosis-text {
+  display: block; width: 100%; height: 10rem; padding: 0.36rem 0.45rem; border: 1px solid #bccb9f;
+  font: inherit; line-height: 1.4; resize: none; user-select: text;
+}
+/* bookmarks: one pin per arrow; a click goes to its series and image */
+#marks {
+  flex: none; display: flex; flex-wrap: wrap; gap: 0.75rem 0.6rem; list-style: none; margin: 0;
+  padding: 0.75rem 0.75rem 0.6rem; max-height: 9.5rem; overflow-y: auto;
+}
+#marks li { position: relative; }
+#marks li.none { color: #555; }
+.pin {
+  display: block; width: 3rem; padding: 0.3rem 0 0.2rem; border: 1px solid transparent; border-radius: 0.2rem;
+  background: #e1ecc9; color: var(--bar); font-size: 1rem; text-align: center; cursor: pointer;
+}
+.pin svg { display: block; width: 1.7rem; height: 1.7rem; margin: 0 auto; fill: currentColor; }
+.pin:hover:enabled { border-color: var(--soft); }
+.pin.here { background: var(--pick); color: #fff; }           /* the arrow on the image that is shown */
+.pin:disabled { cursor: default; opacity: 0.6; }
+.pin-remove {
+  position: absolute; top: -0.55rem; right: -0.45rem; width: 1.35rem; height: 1.35rem; padding: 0;
+  border: 1px solid #bccb9f; border-radius: 50%; background: #fff; color: #b3261e;
+  font: bold 1rem/1 Arial, sans-serif; cursor: pointer;
+}
+.pin-remove:hover { background: #b3261e; border-color: #b3261e; color: #fff; }
+#submitted-marks { margin-top: 0.36rem; }
+#submitted-time { margin-bottom: 0.45rem; color: #555; }
+#btn-submit, #btn-next-case {
+  margin-top: 1.3rem; width: 100%; padding: 0.55rem; border: 0; border-radius: 0.2rem;
+  background: var(--bar); color: #fff;
+}
+#btn-edit { margin-top: 1.3rem; width: 100%; padding: 0.5rem; border: 1px solid var(--bar); border-radius: 0.2rem;
+  background: #fff; color: var(--ink); }
+#btn-edit + #btn-next-case { margin-top: 0.6rem; }
+#btn-submit:disabled { background: #bccb9f; cursor: default; }
+#submitted-diagnosis { color: var(--pick); font-weight: bold; white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 12rem; overflow-y: auto; user-select: text; }

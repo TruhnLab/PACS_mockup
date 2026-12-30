@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study viewer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="tabs">
+  <button class="tab" id="tab-list">Case list</button>
+  <button class="tab" id="tab-case" hidden></button>
+</header>
+
+<div id="infobar">
+  <span><span class="lbl">Case-ID:</span> <span id="info-case"></span></span>
+  <span><span class="lbl">Age:</span> <span id="info-age"></span></span>
+  <span><span class="lbl">Sex:</span> <span id="info-sex"></span></span>
+  <span><span class="lbl">Modality:</span> <span id="info-modality"></span></span>
+  <span id="error" role="alert"></span>
+</div>
+
+<main id="list-view">
+  <div class="panel-head">All cases <span id="case-count"></span> <span id="reader"></span></div>
+  <div id="case-list"></div>
+</main>
+
+<main id="case-view" hidden>
+  <aside id="left" aria-label="Series">
+    <div class="panel-head">Series</div>
+    <div class="panel-sub">All series <span id="series-count"></span></div>
+    <div id="series-list"></div>
+  </aside>
+
+  <section id="center">
+    <div id="viewport" data-mode="scroll">
+      <img id="vp-img" alt="Viewport" draggable="false">
+      <div class="overlay" id="overlay-left"></div>
+      <div class="overlay" id="overlay-right"></div>
+      <div id="arrow-buttons"></div>
+      <div id="arrow-preview" hidden><svg><line id="arrow-line"/></svg></div>
+    </div>
+    <div id="toolbar" role="toolbar" aria-label="Viewer tools">
+      <div class="group">
+        <button id="btn-prev" aria-label="Previous series" title="Previous series">
+          <svg viewBox="0 0 16 16"><path d="M8 3v10L2 8zM14 3v10L8 8z"/></svg>
+        </button>
+        <button id="btn-next" aria-label="Next series" title="Next series">
+          <svg viewBox="0 0 16 16"><path d="M2 3v10l6-5zM8 3v10l6-5z"/></svg>
+        </button>
+      </div>
+      <div class="group">
+        <button class="mode active" data-mode="scroll" aria-label="Scroll tool" aria-pressed="true"
+                title="Scroll: drag up or down, or turn the mouse wheel">
+          <svg viewBox="0 0 16 16"><path d="M3 1.5l9.5 6.2-4 .9 2.4 4.8-1.8.9-2.4-4.8L3 12.6z"/></svg>
+        </button>
+        <button class="mode" data-mode="zoom" aria-label="Zoom tool" aria-pressed="false"
+                title="Zoom: click, drag down or turn the wheel up to zoom in; drag up or turn the wheel down to zoom out">
+          <svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 10.9l1.3-1.3 3.9 3.9-1.3 1.3z"/><path d="M4.5 6h4v1h-4zM6 4.5h1v4H6z"/></svg>
+        </button>
+        <button class="mode" data-mode="pan" aria-label="Pan tool" aria-pressed="false"
+                title="Pan: drag the image">
+          <svg viewBox="0 0 16 16"><path d="M8 0l2.6 3H9v4h4V5.4L16 8l-3 2.6V9H9v4h1.6L8 16l-2.6-3H7V9H3v1.6L0 8l3-2.6V7h4V3H5.4z"/></svg>
+        </button>
+        <button class="mode" data-mode="mark" aria-label="Arrow tool: mark a finding" aria-pressed="false"
+                title="Arrow: click on a finding, or drag towards it, to mark it. The x next to an arrow removes it.">
+          <svg viewBox="0 0 16 16"><path d="M14.5 14.5l-1.2-6.6-2 2L2.9 1.5 1.5 2.9l8.4 8.4-2 2z"/></svg>
+        </button>
+        <button id="btn-reset" aria-label="Reset zoom and pan" title="Reset zoom and pan">
+          <svg viewBox="0 0 16 16"><path d="M8 2.5A5.5 5.5 0 1 0 13.5 8h-1.8A3.7 3.7 0 1 1 8 4.3V7l4-3.3L8 .4z"/></svg>
+        </button>
+      </div>
+      <div class="group" id="windows" role="group" aria-label="Brightness window" hidden></div>
+      <div class="group" id="position" aria-label="Image position"></div>
+    </div>
+  </section>
+
+  <aside id="right">
+    <div class="panel-head">Patient information</div>
+    <div id="info"></div>
+    <div class="panel-head" id="marks-title">Bookmarks</div>
+    <ul id="marks" aria-labelledby="marks-title"></ul>
+    <div class="panel-head">Diagnosis</div>
+    <form id="diagnosis">
+      <label class="field-title" for="diagnosis-text">Diagnosis (free text)</label>
+      <textarea id="diagnosis-text" autocomplete="off" spellcheck="false"></textarea>
+      <button id="btn-submit" type="submit" disabled>Submit diagnosis</button>
+    </form>
+    <div id="submitted" hidden>
+      <div class="field-title">Submitted</div>
+      <div id="submitted-time"></div>
+      <div id="submitted-diagnosis"></div>
+      <div id="submitted-marks"></div>
+      <button id="btn-edit" type="button">Edit diagnosis</button>
+      <button id="btn-next-case" type="button">Next case</button>
+    </div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
